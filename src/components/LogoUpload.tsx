@@ -49,7 +49,7 @@ export function LogoUpload({
     <div className="space-y-4">
       <div>
         <Label>Logo (Optional)</Label>
-        <p className="text-xs text-muted-foreground mt-1">Add your brand or custom image to the center</p>
+        <p className="text-xs text-muted-foreground mt-1">Add your brand or custom image</p>
       </div>
       <input
         ref={fileInputRef}
@@ -70,13 +70,13 @@ export function LogoUpload({
           >
             <div className="relative group">
               <motion.div 
-                className="border-2 border-border rounded-lg p-6 bg-card/50 overflow-hidden"
+                className="border-2 border-border rounded-lg p-4 sm:p-6 bg-card/50 overflow-hidden"
                 whileHover={{ borderColor: "rgba(91, 197, 197, 0.5)" }}
               >
                 <motion.img
                   src={logo}
                   alt="Logo preview"
-                  className="w-full h-32 object-contain"
+                  className="w-full h-24 sm:h-32 object-contain"
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.1 }}
@@ -90,12 +90,13 @@ export function LogoUpload({
                 <Button
                   size="sm"
                   variant="destructive"
-                  className="absolute top-2 right-2 gap-1.5"
+                  className="absolute top-2 right-2 gap-1 sm:gap-1.5 text-xs sm:text-sm"
                   onClick={() => onLogoChange(null)}
                   type="button"
                 >
-                  <X size={16} weight="bold" />
-                  Remove
+                  <X size={14} weight="bold" className="sm:w-4 sm:h-4" />
+                  <span className="hidden xs:inline">Remove</span>
+                  <span className="xs:hidden">×</span>
                 </Button>
               </motion.div>
             </div>
@@ -201,7 +202,7 @@ export function LogoUpload({
           <motion.button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="w-full border-2 border-dashed border-input rounded-lg p-8 hover:border-primary hover:bg-accent/20 transition-all duration-200 flex flex-col items-center gap-3 group relative overflow-hidden"
+            className="w-full border-2 border-dashed border-input rounded-lg p-6 sm:p-8 hover:border-primary hover:bg-accent/20 transition-all duration-200 flex flex-col items-center gap-2 sm:gap-3 group relative overflow-hidden"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             whileHover={{ scale: 1.02 }}
@@ -212,15 +213,15 @@ export function LogoUpload({
               initial={false}
             />
             <motion.div 
-              className="p-3 rounded-full bg-accent/10 group-hover:bg-accent/20 transition-colors relative z-10"
+              className="p-2 sm:p-3 rounded-full bg-accent/10 group-hover:bg-accent/20 transition-colors relative z-10"
               whileHover={{ rotate: [0, -10, 10, -10, 0] }}
               transition={{ duration: 0.5 }}
             >
-              <Image size={32} weight="duotone" className="text-primary" />
+              <Image size={24} weight="duotone" className="text-primary sm:w-8 sm:h-8" />
             </motion.div>
             <div className="text-center relative z-10">
-              <p className="text-sm font-medium">Click to upload logo</p>
-              <p className="text-xs text-muted-foreground mt-1">PNG, JPG, SVG recommended</p>
+              <p className="text-xs sm:text-sm font-medium">Click to upload logo</p>
+              <p className="text-xs text-muted-foreground mt-1 hidden sm:block">PNG, JPG, SVG recommended</p>
             </div>
           </motion.button>
         )}

@@ -175,18 +175,18 @@ export function BulkDownloadDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Package size={24} weight="duotone" className="text-primary" />
-            Bulk QR Code Generation
+          <DialogTitle className="flex items-center gap-2 text-base sm:text-lg">
+            <Package size={20} weight="duotone" className="text-primary sm:w-6 sm:h-6" />
+            <span className="truncate">Bulk QR Code Generation</span>
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="text-xs sm:text-sm">
             {isComplete 
               ? "Your QR codes have been generated successfully!"
               : isGenerating
               ? "Generating QR codes..."
-              : `Generate ${urls.length} QR code${urls.length > 1 ? 's' : ''} and download as a ZIP file`
+              : `Generate ${urls.length} QR code${urls.length > 1 ? 's' : ''} and download as ZIP`
             }
           </DialogDescription>
         </DialogHeader>
@@ -263,18 +263,18 @@ export function BulkDownloadDialog({
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.9 }}
-              className="flex flex-col items-center justify-center py-8 space-y-4"
+              className="flex flex-col items-center justify-center py-6 sm:py-8 space-y-3 sm:space-y-4"
             >
               <motion.div
                 initial={{ scale: 0 }}
                 animate={{ scale: 1, rotate: 360 }}
                 transition={{ type: "spring", stiffness: 200, damping: 15 }}
               >
-                <CheckCircle size={64} weight="duotone" className="text-primary" />
+                <CheckCircle size={48} weight="duotone" className="text-primary sm:w-16 sm:h-16" />
               </motion.div>
               <div className="text-center space-y-1">
-                <p className="font-semibold text-foreground">Generation Complete!</p>
-                <p className="text-sm text-muted-foreground">
+                <p className="font-semibold text-foreground text-sm sm:text-base">Generation Complete!</p>
+                <p className="text-xs sm:text-sm text-muted-foreground px-4">
                   {urls.length} QR code{urls.length > 1 ? 's' : ''} downloaded successfully
                 </p>
               </div>
@@ -283,18 +283,19 @@ export function BulkDownloadDialog({
         </AnimatePresence>
 
         {!isComplete && (
-          <DialogFooter>
+          <DialogFooter className="flex-col sm:flex-row gap-2">
             <Button
               variant="outline"
               onClick={() => onOpenChange(false)}
               disabled={isGenerating}
+              className="w-full sm:w-auto"
             >
               Cancel
             </Button>
             <Button
               onClick={handleGenerate}
               disabled={isGenerating}
-              className="gap-2"
+              className="gap-2 w-full sm:w-auto"
             >
               {isGenerating ? (
                 <>
@@ -302,14 +303,14 @@ export function BulkDownloadDialog({
                     animate={{ rotate: 360 }}
                     transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
                   >
-                    <Package size={18} weight="bold" />
+                    <Package size={16} weight="bold" className="sm:w-[18px] sm:h-[18px]" />
                   </motion.div>
-                  Generating...
+                  <span className="text-sm sm:text-base">Generating...</span>
                 </>
               ) : (
                 <>
-                  <DownloadSimple size={18} weight="bold" />
-                  Generate & Download
+                  <DownloadSimple size={16} weight="bold" className="sm:w-[18px] sm:h-[18px]" />
+                  <span className="text-sm sm:text-base">Generate & Download</span>
                 </>
               )}
             </Button>

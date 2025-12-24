@@ -17,7 +17,7 @@ export function FloatingShapes() {
       {shapes.map((shape, i) => (
         <motion.div
           key={i}
-          className="absolute rounded-full"
+          className="absolute rounded-full hidden sm:block"
           style={{
             width: shape.size,
             height: shape.size,

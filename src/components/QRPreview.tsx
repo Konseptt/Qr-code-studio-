@@ -110,8 +110,8 @@ export function QRPreview({
 
   if (!data) {
     return (
-      <div className="flex items-center justify-center h-[400px] border-2 border-dashed border-border rounded-lg bg-card/50">
-        <p className="text-muted-foreground">Enter data to generate QR code</p>
+      <div className="flex items-center justify-center h-[250px] sm:h-[300px] md:h-[400px] border-2 border-dashed border-border rounded-lg bg-card/50">
+        <p className="text-muted-foreground text-sm sm:text-base px-4 text-center">Enter data to generate QR code</p>
       </div>
     )
   }
@@ -135,7 +135,7 @@ export function QRPreview({
         )}
       </AnimatePresence>
       
-      <div className="relative flex items-center justify-center p-8 border border-border rounded-lg bg-card overflow-hidden">
+      <div className="relative flex items-center justify-center p-4 sm:p-6 md:p-8 border border-border rounded-lg bg-card overflow-hidden">
         <AnimatePresence mode="wait">
           {isGenerating && (
             <motion.div
@@ -147,7 +147,7 @@ export function QRPreview({
               <motion.div
                 animate={{ rotate: 360 }}
                 transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full"
+                className="w-6 h-6 sm:w-8 sm:h-8 border-4 border-primary border-t-transparent rounded-full"
               />
             </motion.div>
           )}
@@ -155,9 +155,10 @@ export function QRPreview({
         
         <motion.canvas
           ref={canvasRef}
-          className="max-w-full h-auto"
+          className="max-w-full h-auto w-full"
           style={{
-            imageRendering: 'pixelated'
+            imageRendering: 'pixelated',
+            maxHeight: '400px'
           }}
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
@@ -183,12 +184,12 @@ export function QRPreview({
       >
         <Button
           variant={scannerActive ? "default" : "outline"}
-          className="w-full gap-2"
+          className="w-full gap-2 text-sm"
           onClick={() => setScannerActive(!scannerActive)}
           disabled={isGenerating}
         >
-          <DeviceMobile size={20} weight="duotone" />
-          {scannerActive ? "Scanning..." : "Preview Scanner Animation"}
+          <DeviceMobile size={18} weight="duotone" className="shrink-0" />
+          <span className="truncate">{scannerActive ? "Scanning..." : "Preview Scanner Animation"}</span>
         </Button>
       </motion.div>
     </div>

@@ -247,18 +247,18 @@ END:VCARD`
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground p-6 md:p-8 relative overflow-hidden">
+    <div className="min-h-screen bg-background text-foreground p-4 sm:p-6 md:p-8 relative overflow-hidden">
       <CursorFollower />
       <FloatingShapes />
       
-      <div className="max-w-7xl mx-auto space-y-8 relative z-10">
+      <div className="max-w-7xl mx-auto space-y-6 md:space-y-8 relative z-10">
         <motion.header 
           className="space-y-2"
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
         >
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <motion.div
               animate={{ 
                 rotate: showSparkle ? [0, -10, 10, -10, 0] : 0,
@@ -266,9 +266,9 @@ END:VCARD`
               }}
               transition={{ duration: 0.5 }}
             >
-              <QrCode size={40} weight="duotone" className="text-primary" />
+              <QrCode size={32} weight="duotone" className="text-primary sm:w-10 sm:h-10" />
             </motion.div>
-            <h1 className="text-4xl font-bold tracking-tight">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight">
               QR Code Generator
             </h1>
             <AnimatePresence>
@@ -279,19 +279,19 @@ END:VCARD`
                   exit={{ scale: 0, rotate: 180 }}
                   transition={{ type: "spring", stiffness: 260, damping: 20 }}
                 >
-                  <Sparkle size={24} weight="fill" className="text-accent" />
+                  <Sparkle size={20} weight="fill" className="text-accent sm:w-6 sm:h-6" />
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
-          <p className="text-muted-foreground text-lg">
+          <p className="text-muted-foreground text-sm sm:text-base md:text-lg">
             Create customized QR codes for URLs, text, Wi-Fi, and contact information
           </p>
         </motion.header>
 
-        <div className="grid lg:grid-cols-2 gap-8">
+        <div className="grid lg:grid-cols-2 gap-6 md:gap-8">
           <motion.div 
-            className="space-y-6"
+            className="space-y-4 md:space-y-6"
             initial={{ opacity: 0, x: -50 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
@@ -307,26 +307,26 @@ END:VCARD`
               </CardHeader>
               <CardContent>
                 <Tabs value={dataType} onValueChange={(v) => setDataType(v as DataType)}>
-                  <TabsList className="grid w-full grid-cols-5 mb-6">
-                    <TabsTrigger value="url" className="gap-2">
-                      <Link size={16} weight="bold" />
-                      <span className="hidden sm:inline">URL</span>
+                  <TabsList className="grid w-full grid-cols-5 mb-4 md:mb-6 h-auto">
+                    <TabsTrigger value="url" className="gap-1 sm:gap-2 flex-col sm:flex-row py-2 px-1 sm:px-3">
+                      <Link size={16} weight="bold" className="shrink-0" />
+                      <span className="text-xs sm:text-sm">URL</span>
                     </TabsTrigger>
-                    <TabsTrigger value="text" className="gap-2">
-                      <TextAa size={16} weight="bold" />
-                      <span className="hidden sm:inline">Text</span>
+                    <TabsTrigger value="text" className="gap-1 sm:gap-2 flex-col sm:flex-row py-2 px-1 sm:px-3">
+                      <TextAa size={16} weight="bold" className="shrink-0" />
+                      <span className="text-xs sm:text-sm">Text</span>
                     </TabsTrigger>
-                    <TabsTrigger value="wifi" className="gap-2">
-                      <WifiHigh size={16} weight="bold" />
-                      <span className="hidden sm:inline">Wi-Fi</span>
+                    <TabsTrigger value="wifi" className="gap-1 sm:gap-2 flex-col sm:flex-row py-2 px-1 sm:px-3">
+                      <WifiHigh size={16} weight="bold" className="shrink-0" />
+                      <span className="text-xs sm:text-sm">Wi-Fi</span>
                     </TabsTrigger>
-                    <TabsTrigger value="contact" className="gap-2">
-                      <IdentificationCard size={16} weight="bold" />
-                      <span className="hidden sm:inline">Contact</span>
+                    <TabsTrigger value="contact" className="gap-1 sm:gap-2 flex-col sm:flex-row py-2 px-1 sm:px-3">
+                      <IdentificationCard size={16} weight="bold" className="shrink-0" />
+                      <span className="text-xs sm:text-sm">Contact</span>
                     </TabsTrigger>
-                    <TabsTrigger value="bulk" className="gap-2">
-                      <Stack size={16} weight="bold" />
-                      <span className="hidden sm:inline">Bulk</span>
+                    <TabsTrigger value="bulk" className="gap-1 sm:gap-2 flex-col sm:flex-row py-2 px-1 sm:px-3">
+                      <Stack size={16} weight="bold" className="shrink-0" />
+                      <span className="text-xs sm:text-sm">Bulk</span>
                     </TabsTrigger>
                   </TabsList>
 
@@ -453,7 +453,7 @@ END:VCARD`
           </motion.div>
 
           <motion.div 
-            className="space-y-6"
+            className="space-y-4 md:space-y-6"
             initial={{ opacity: 0, x: 50 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.3 }}
@@ -469,8 +469,8 @@ END:VCARD`
                     <CardDescription>Generate multiple QR codes at once</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-4">
-                    <div className="flex items-center justify-center py-16 border-2 border-dashed border-border rounded-lg bg-muted/30">
-                      <div className="text-center space-y-3">
+                    <div className="flex items-center justify-center py-12 sm:py-16 border-2 border-dashed border-border rounded-lg bg-muted/30">
+                      <div className="text-center space-y-3 px-4">
                         <motion.div
                           animate={{ 
                             scale: [1, 1.1, 1],
@@ -482,16 +482,16 @@ END:VCARD`
                             repeatDelay: 1
                           }}
                         >
-                          <Stack size={64} weight="duotone" className="text-primary mx-auto" />
+                          <Stack size={48} weight="duotone" className="text-primary mx-auto sm:w-16 sm:h-16" />
                         </motion.div>
                         <div className="space-y-1">
-                          <p className="font-semibold text-foreground">
+                          <p className="font-semibold text-foreground text-sm sm:text-base">
                             {validBulkUrls.length > 0 
                               ? `${validBulkUrls.length} URL${validBulkUrls.length > 1 ? 's' : ''} Ready`
                               : "Enter URLs to Generate"
                             }
                           </p>
-                          <p className="text-sm text-muted-foreground max-w-xs">
+                          <p className="text-xs sm:text-sm text-muted-foreground max-w-xs mx-auto">
                             {validBulkUrls.length > 0
                               ? "Click the button below to generate all QR codes"
                               : "Add URLs in the input field to get started"
@@ -590,12 +590,12 @@ END:VCARD`
       />
 
       <motion.footer 
-        className="mt-16 pb-8 relative z-10"
+        className="mt-12 md:mt-16 pb-6 md:pb-8 relative z-10"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.8 }}
       >
-        <div className="flex items-center justify-center gap-2 text-muted-foreground text-sm">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-2 text-muted-foreground text-xs sm:text-sm">
           <span>Made by</span>
           <motion.a 
             href="https://ranjansharma.info.np/" 
@@ -608,7 +608,7 @@ END:VCARD`
             <Globe size={16} weight="duotone" className="group-hover:scale-110 group-hover:rotate-12 transition-all" />
             Konsept
           </motion.a>
-          <span className="text-muted-foreground/50">•</span>
+          <span className="text-muted-foreground/50 hidden sm:inline">•</span>
           <motion.a 
             href="https://github.com/Konseptt" 
             target="_blank" 
@@ -618,7 +618,7 @@ END:VCARD`
             whileTap={{ scale: 0.95 }}
           >
             <GithubLogo size={16} weight="duotone" className="group-hover:scale-110 group-hover:-rotate-12 transition-all" />
-            <span className="hidden sm:inline">GitHub</span>
+            <span>GitHub</span>
           </motion.a>
         </div>
       </motion.footer>
