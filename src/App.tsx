@@ -4,7 +4,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
-import { Link, TextAa, WifiHigh, IdentificationCard, QrCode, DownloadSimple, GithubLogo, Globe, Sparkle } from "@phosphor-icons/react"
+import { Link, TextAa, WifiHigh, IdentificationCard, QrCode, DownloadSimple, GithubLogo, Globe, Sparkle, Stack } from "@phosphor-icons/react"
 import { toast } from "sonner"
 import QRCodeLib from "qrcode"
 import { motion, AnimatePresence } from "framer-motion"
@@ -14,20 +14,23 @@ import { UrlInput } from "@/components/UrlInput"
 import { TextInput } from "@/components/TextInput"
 import { WifiInput } from "@/components/WifiInput"
 import { ContactInput } from "@/components/ContactInput"
+import { BulkUrlInput } from "@/components/BulkUrlInput"
 import { FillPicker, type FillConfig } from "@/components/FillPicker"
 import { LogoUpload } from "@/components/LogoUpload"
 import { QRPreview } from "@/components/QRPreview"
 import { DownloadDialog } from "@/components/DownloadDialog"
+import { BulkDownloadDialog } from "@/components/BulkDownloadDialog"
 import { FloatingShapes } from "@/components/FloatingShapes"
 import { CursorFollower } from "@/components/CursorFollower"
 
-type DataType = "url" | "text" | "wifi" | "contact"
+type DataType = "url" | "text" | "wifi" | "contact" | "bulk"
 
 function App() {
   const [dataType, setDataType] = useKV<DataType>("qr-data-type", "url")
   
   const [urlData, setUrlData] = useKV<string>("qr-url", "")
   const [textData, setTextData] = useKV<string>("qr-text", "")
+  const [bulkUrls, setBulkUrls] = useKV<string>("qr-bulk-urls", "")
   
   const [wifiSsid, setWifiSsid] = useKV<string>("qr-wifi-ssid", "")
   const [wifiPassword, setWifiPassword] = useKV<string>("qr-wifi-password", "")
@@ -54,6 +57,7 @@ function App() {
   
   const [urlError, setUrlError] = useState("")
   const [downloadDialogOpen, setDownloadDialogOpen] = useState(false)
+  const [bulkDownloadDialogOpen, setBulkDownloadDialogOpen] = useState(false)
   const [currentCanvas, setCurrentCanvas] = useState<HTMLCanvasElement | null>(null)
   const [showSparkle, setShowSparkle] = useState(false)
 
@@ -78,6 +82,8 @@ function App() {
         return urlData || ""
       case "text":
         return textData || ""
+      case "bulk":
+        return ""
       case "wifi":
         const encType = wifiEncryption === "nopass" ? "nopass" : wifiEncryption
         return `WIFI:T:${encType};S:${wifiSsid || ""};P:${wifiPassword || ""};;`
@@ -97,6 +103,22 @@ END:VCARD`
 
   const qrData = getQRData()
   const canGenerate = qrData.trim().length > 0 && (dataType !== "url" || !urlError)
+  
+  const getBulkUrls = (): string[] => {
+    return (bulkUrls || "").split('\n').filter(line => {
+      const trimmed = line.trim()
+      if (!trimmed) return false
+      try {
+        new URL(trimmed)
+        return true
+      } catch {
+        return false
+      }
+    })
+  }
+
+  const validBulkUrls = getBulkUrls()
+  const canBulkGenerate = dataType === "bulk" && validBulkUrls.length > 0
 
   useEffect(() => {
     if (canGenerate && qrData) {
@@ -285,7 +307,7 @@ END:VCARD`
               </CardHeader>
               <CardContent>
                 <Tabs value={dataType} onValueChange={(v) => setDataType(v as DataType)}>
-                  <TabsList className="grid w-full grid-cols-4 mb-6">
+                  <TabsList className="grid w-full grid-cols-5 mb-6">
                     <TabsTrigger value="url" className="gap-2">
                       <Link size={16} weight="bold" />
                       <span className="hidden sm:inline">URL</span>
@@ -301,6 +323,10 @@ END:VCARD`
                     <TabsTrigger value="contact" className="gap-2">
                       <IdentificationCard size={16} weight="bold" />
                       <span className="hidden sm:inline">Contact</span>
+                    </TabsTrigger>
+                    <TabsTrigger value="bulk" className="gap-2">
+                      <Stack size={16} weight="bold" />
+                      <span className="hidden sm:inline">Bulk</span>
                     </TabsTrigger>
                   </TabsList>
 
@@ -368,6 +394,19 @@ END:VCARD`
                       />
                     </motion.div>
                   </TabsContent>
+
+                  <TabsContent value="bulk">
+                    <motion.div
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      <BulkUrlInput
+                        value={bulkUrls || ""}
+                        onChange={setBulkUrls}
+                      />
+                    </motion.div>
+                  </TabsContent>
                 </Tabs>
               </CardContent>
             </Card>
@@ -419,29 +458,76 @@ END:VCARD`
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.3 }}
           >
-            <motion.div
-              whileHover={{ scale: 1.02, y: -5 }}
-              transition={{ type: "spring", stiffness: 300 }}
-            >
-              <Card className="backdrop-blur-sm bg-card/80 border-border/50 hover:border-accent/30 transition-all duration-300 hover:shadow-lg hover:shadow-accent/10">
-              <CardHeader>
-                <CardTitle>Preview</CardTitle>
-                <CardDescription>Your QR code will appear here</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <QRPreview
-                  data={qrData}
-                  foregroundFill={foregroundFill || { type: "solid", solid: "#000000" }}
-                  backgroundFill={backgroundFill || { type: "solid", solid: "#FFFFFF" }}
-                  logo={logo || null}
-                  logoSize={logoSize || 20}
-                  logoPadding={logoPadding || 10}
-                  logoShape={logoShape || "square"}
-                  onCanvasReady={handleCanvasReady}
-                />
-              </CardContent>
-            </Card>
-            </motion.div>
+            {dataType === "bulk" ? (
+              <motion.div
+                whileHover={{ scale: 1.02, y: -5 }}
+                transition={{ type: "spring", stiffness: 300 }}
+              >
+                <Card className="backdrop-blur-sm bg-card/80 border-border/50 hover:border-accent/30 transition-all duration-300 hover:shadow-lg hover:shadow-accent/10">
+                  <CardHeader>
+                    <CardTitle>Bulk Generation</CardTitle>
+                    <CardDescription>Generate multiple QR codes at once</CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="flex items-center justify-center py-16 border-2 border-dashed border-border rounded-lg bg-muted/30">
+                      <div className="text-center space-y-3">
+                        <motion.div
+                          animate={{ 
+                            scale: [1, 1.1, 1],
+                            rotate: [0, 5, -5, 0]
+                          }}
+                          transition={{ 
+                            duration: 2,
+                            repeat: Infinity,
+                            repeatDelay: 1
+                          }}
+                        >
+                          <Stack size={64} weight="duotone" className="text-primary mx-auto" />
+                        </motion.div>
+                        <div className="space-y-1">
+                          <p className="font-semibold text-foreground">
+                            {validBulkUrls.length > 0 
+                              ? `${validBulkUrls.length} URL${validBulkUrls.length > 1 ? 's' : ''} Ready`
+                              : "Enter URLs to Generate"
+                            }
+                          </p>
+                          <p className="text-sm text-muted-foreground max-w-xs">
+                            {validBulkUrls.length > 0
+                              ? "Click the button below to generate all QR codes"
+                              : "Add URLs in the input field to get started"
+                            }
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ) : (
+              <motion.div
+                whileHover={{ scale: 1.02, y: -5 }}
+                transition={{ type: "spring", stiffness: 300 }}
+              >
+                <Card className="backdrop-blur-sm bg-card/80 border-border/50 hover:border-accent/30 transition-all duration-300 hover:shadow-lg hover:shadow-accent/10">
+                  <CardHeader>
+                    <CardTitle>Preview</CardTitle>
+                    <CardDescription>Your QR code will appear here</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <QRPreview
+                      data={qrData}
+                      foregroundFill={foregroundFill || { type: "solid", solid: "#000000" }}
+                      backgroundFill={backgroundFill || { type: "solid", solid: "#FFFFFF" }}
+                      logo={logo || null}
+                      logoSize={logoSize || 20}
+                      logoPadding={logoPadding || 10}
+                      logoShape={logoShape || "square"}
+                      onCanvasReady={handleCanvasReady}
+                    />
+                  </CardContent>
+                </Card>
+              </motion.div>
+            )}
 
             <motion.div
               whileHover={{ scale: 1.05 }}
@@ -451,8 +537,14 @@ END:VCARD`
               <Button
                 size="lg"
                 className="w-full gap-2 relative overflow-hidden group"
-                disabled={!canGenerate}
-                onClick={() => setDownloadDialogOpen(true)}
+                disabled={dataType === "bulk" ? !canBulkGenerate : !canGenerate}
+                onClick={() => {
+                  if (dataType === "bulk") {
+                    setBulkDownloadDialogOpen(true)
+                  } else {
+                    setDownloadDialogOpen(true)
+                  }
+                }}
               >
                 <motion.div
                   className="absolute inset-0 bg-gradient-to-r from-accent/20 to-primary/20"
@@ -460,8 +552,19 @@ END:VCARD`
                   whileHover={{ x: "100%" }}
                   transition={{ duration: 0.6 }}
                 />
-                <DownloadSimple size={20} weight="bold" className="relative z-10" />
-                <span className="relative z-10">Download QR Code</span>
+                {dataType === "bulk" ? (
+                  <>
+                    <Stack size={20} weight="bold" className="relative z-10" />
+                    <span className="relative z-10">
+                      Generate {validBulkUrls.length > 0 ? `${validBulkUrls.length} ` : ""}QR Codes
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <DownloadSimple size={20} weight="bold" className="relative z-10" />
+                    <span className="relative z-10">Download QR Code</span>
+                  </>
+                )}
               </Button>
             </motion.div>
           </motion.div>
@@ -472,6 +575,18 @@ END:VCARD`
         open={downloadDialogOpen}
         onOpenChange={setDownloadDialogOpen}
         onDownload={handleDownload}
+      />
+
+      <BulkDownloadDialog
+        open={bulkDownloadDialogOpen}
+        onOpenChange={setBulkDownloadDialogOpen}
+        urls={validBulkUrls}
+        foregroundFill={foregroundFill || { type: "solid", solid: "#000000" }}
+        backgroundFill={backgroundFill || { type: "solid", solid: "#FFFFFF" }}
+        logo={logo || null}
+        logoSize={logoSize || 20}
+        logoPadding={logoPadding || 10}
+        logoShape={logoShape || "square"}
       />
 
       <motion.footer 

@@ -13,11 +13,11 @@ This is a single-view application with multiple feature areas (data input, custo
 ## Essential Features
 
 ### Data Type Selection & Input
-- **Functionality**: Users select from URL, Plain Text, Wi-Fi credentials, or Contact Info (vCard) and input corresponding data
-- **Purpose**: Enables QR codes for diverse use cases from website links to network sharing
+- **Functionality**: Users select from URL, Plain Text, Wi-Fi credentials, Contact Info (vCard), or Bulk URLs and input corresponding data
+- **Purpose**: Enables QR codes for diverse use cases from website links to network sharing, including batch generation for multiple URLs
 - **Trigger**: User clicks data type tab or selector
-- **Progression**: Select data type → Input fields appear → Fill in required fields → Data validates → QR code updates
-- **Success criteria**: QR code accurately encodes the input data and can be scanned to retrieve the exact information
+- **Progression**: Select data type → Input fields appear → Fill in required fields → Data validates → QR code updates (or bulk list updates)
+- **Success criteria**: QR code accurately encodes the input data and can be scanned to retrieve the exact information; bulk URLs validate individually and prepare for batch generation
 
 ### Color Customization
 - **Functionality**: Users pick custom foreground (QR pattern) and background fills including solid colors, gradients (linear/radial), and patterns (dots, grid, stripes, zigzag, waves)
@@ -47,23 +47,30 @@ This is a single-view application with multiple feature areas (data input, custo
 - **Progression**: Click button → Corner brackets appear → Scanning laser line animates from top to bottom → Success checkmark appears → Animation completes and resets
 - **Success criteria**: Animation runs smoothly for 2 seconds with laser effect and corner indicators, button toggles between active/inactive states
 
-### Multi-format Download
-- **Functionality**: Export QR code as PNG, SVG, or JPEG with customizable resolution
-- **Purpose**: Supports various use cases from web graphics to print materials
-- **Trigger**: User clicks download button and selects format
-- **Progression**: Click download → Select format (PNG/SVG/JPEG) → Choose resolution if applicable → File generates → Browser downloads file
-- **Success criteria**: Downloaded file contains the exact QR code from preview, is scannable, and meets format specifications
+### Bulk QR Code Generation
+- **Functionality**: Users can paste multiple URLs (one per line) and generate all QR codes at once, downloading them as a ZIP archive
+- **Purpose**: Enables efficient batch processing for users who need multiple QR codes, saving time and effort
+- **Trigger**: User switches to "Bulk" tab and enters multiple URLs
+- **Progression**: Select bulk tab → Paste/enter URLs (one per line) → URLs validate in real-time → Invalid URLs display errors → Click generate button → Progress modal appears → QR codes generate sequentially → ZIP file downloads → Success confirmation
+- **Success criteria**: All valid URLs generate QR codes with customizations applied, invalid URLs are skipped with warnings, ZIP file contains properly named files, progress updates in real-time
+- **Functionality**: Export QR code as PNG, SVG, or JPEG with customizable resolution; bulk mode exports all QR codes as a ZIP archive
+- **Purpose**: Supports various use cases from web graphics to print materials, and enables efficient batch processing
+- **Trigger**: User clicks download button and selects format (or confirms bulk generation)
+- **Progression**: Click download → Select format (PNG/SVG/JPEG) → Choose resolution if applicable → File generates → Browser downloads file; Bulk: Click generate → Progress displays → ZIP file downloads with all QR codes
+- **Success criteria**: Downloaded file contains the exact QR code from preview, is scannable, and meets format specifications; bulk ZIP contains all generated QR codes with descriptive filenames
 
 ## Edge Case Handling
 
-- **Empty Input Fields**: Display helpful placeholder text and disable QR generation until minimum required data is entered
-- **Invalid Data Format**: Validate URLs, email addresses, and phone numbers in real-time with inline error messages
+- **Empty Input Fields**: Display helpful placeholder text and disable QR generation until minimum required data is entered; bulk mode requires at least one valid URL
+- **Invalid Data Format**: Validate URLs, email addresses, and phone numbers in real-time with inline error messages; bulk URLs validate individually with line numbers
+- **Bulk URL Errors**: Display list of invalid URLs with line numbers, allow generation to proceed with only valid URLs
 - **Low Contrast Colors/Fills**: Warn users when foreground/background fill combinations may affect scannability and suggest adjustments
 - **Gradient/Pattern Scannability**: Automatically warn when using complex fills that may reduce scan reliability
 - **Oversized Logos**: Automatically resize uploaded logos to safe dimensions that preserve QR code functionality
 - **Unsupported Image Formats**: Accept only common formats (PNG, JPG, SVG) and show clear error for others
 - **Very Long Text**: Truncate or warn when text length would create too complex/large QR code
 - **Network Issues During Logo Upload**: Show loading state and error recovery option if upload fails
+- **Large Bulk Operations**: Show progress indicator and warning for bulk operations with 50+ URLs, prevent browser timeout with chunked processing
 
 ## Design Direction
 
@@ -108,23 +115,27 @@ Animations provide both functional feedback and delightful moments throughout th
 ## Component Selection
 
 - **Components**:
-  - **Tabs**: For data type selection (URL, Text, Wi-Fi, Contact) and fill type selection (Solid, Gradient, Pattern) with clear visual distinction between active and inactive states
+  - **Tabs**: For data type selection (URL, Text, Wi-Fi, Contact, Bulk) and fill type selection (Solid, Gradient, Pattern) with clear visual distinction between active and inactive states
   - **Card**: To contain input sections, customization controls, and preview area with subtle elevation
   - **Input**: Standard text inputs for URLs, text, and contact information with clear focus states
   - **Label**: Paired with all inputs for accessibility and clarity
   - **Button**: Primary buttons for generation and download, secondary for reset/clear actions
   - **Popover**: For fill picker interface attached to fill input triggers
-  - **Dialog**: For format selection and resolution options before download
+  - **Dialog**: For format selection and resolution options before download, and bulk generation progress tracking
   - **Select**: For gradient type and pattern type selection
   - **Slider**: For gradient angle, pattern scale adjustments
   - **Separator**: To divide major sections visually (input vs. preview vs. customization)
-  - **Badge**: To display active data type and format selections
+  - **Badge**: To display active data type and format selections, URL count in bulk mode
   - **Alert**: For validation errors and scannability warnings
+  - **Progress**: For bulk generation progress tracking
+  - **Textarea**: For bulk URL input with multi-line support
   
 - **Customizations**:
   - **Fill Picker Component**: Custom component combining a fill preview swatch with tabs for solid/gradient/pattern options
   - **Logo Upload Zone**: Custom drag-and-drop area with preview thumbnail and remove option
   - **QR Preview Canvas**: Custom canvas-based component for real-time QR code rendering with gradient/pattern support and responsive sizing
+  - **Bulk URL Input**: Custom textarea with real-time validation, error display, and URL counter
+  - **Bulk Progress Dialog**: Custom dialog showing generation progress with current URL indicator and completion celebration
   
 - **States**:
   - Buttons: Default (teal bg), Hover (lighter teal), Active (pressed scale 0.98), Disabled (muted gray)
@@ -138,6 +149,9 @@ Animations provide both functional feedback and delightful moments throughout th
   - TextAa: Plain text data type
   - WifiHigh: Wi-Fi credentials data type
   - IdentificationCard: Contact info data type
+  - Stack: Bulk generation data type
+  - Package: Bulk generation dialog
+  - ListBullets: Bulk URL input indicator
   - Palette: Color customization
   - Image: Logo upload
   - DownloadSimple: Download action
