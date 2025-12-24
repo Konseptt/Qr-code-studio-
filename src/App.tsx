@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from "react"
-import { useKV } from "@github/spark/hooks"
+import { useLocalStorage } from "@/hooks/useLocalStorage"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -26,34 +26,34 @@ import { CursorFollower } from "@/components/CursorFollower"
 type DataType = "url" | "text" | "wifi" | "contact" | "bulk"
 
 function App() {
-  const [dataType, setDataType] = useKV<DataType>("qr-data-type", "url")
+  const [dataType, setDataType] = useLocalStorage<DataType>("qr-data-type", "url")
   
-  const [urlData, setUrlData] = useKV<string>("qr-url", "")
-  const [textData, setTextData] = useKV<string>("qr-text", "")
-  const [bulkUrls, setBulkUrls] = useKV<string>("qr-bulk-urls", "")
+  const [urlData, setUrlData] = useLocalStorage<string>("qr-url", "")
+  const [textData, setTextData] = useLocalStorage<string>("qr-text", "")
+  const [bulkUrls, setBulkUrls] = useLocalStorage<string>("qr-bulk-urls", "")
   
-  const [wifiSsid, setWifiSsid] = useKV<string>("qr-wifi-ssid", "")
-  const [wifiPassword, setWifiPassword] = useKV<string>("qr-wifi-password", "")
-  const [wifiEncryption, setWifiEncryption] = useKV<string>("qr-wifi-encryption", "WPA")
+  const [wifiSsid, setWifiSsid] = useLocalStorage<string>("qr-wifi-ssid", "")
+  const [wifiPassword, setWifiPassword] = useLocalStorage<string>("qr-wifi-password", "")
+  const [wifiEncryption, setWifiEncryption] = useLocalStorage<string>("qr-wifi-encryption", "WPA")
   
-  const [contactFirstName, setContactFirstName] = useKV<string>("qr-contact-first-name", "")
-  const [contactLastName, setContactLastName] = useKV<string>("qr-contact-last-name", "")
-  const [contactEmail, setContactEmail] = useKV<string>("qr-contact-email", "")
-  const [contactPhone, setContactPhone] = useKV<string>("qr-contact-phone", "")
-  const [contactOrganization, setContactOrganization] = useKV<string>("qr-contact-org", "")
+  const [contactFirstName, setContactFirstName] = useLocalStorage<string>("qr-contact-first-name", "")
+  const [contactLastName, setContactLastName] = useLocalStorage<string>("qr-contact-last-name", "")
+  const [contactEmail, setContactEmail] = useLocalStorage<string>("qr-contact-email", "")
+  const [contactPhone, setContactPhone] = useLocalStorage<string>("qr-contact-phone", "")
+  const [contactOrganization, setContactOrganization] = useLocalStorage<string>("qr-contact-org", "")
   
-  const [foregroundFill, setForegroundFill] = useKV<FillConfig>("qr-fg-fill", { 
+  const [foregroundFill, setForegroundFill] = useLocalStorage<FillConfig>("qr-fg-fill", { 
     type: "solid", 
     solid: "#000000" 
   })
-  const [backgroundFill, setBackgroundFill] = useKV<FillConfig>("qr-bg-fill", { 
+  const [backgroundFill, setBackgroundFill] = useLocalStorage<FillConfig>("qr-bg-fill", { 
     type: "solid", 
     solid: "#FFFFFF" 
   })
-  const [logo, setLogo] = useKV<string | null>("qr-logo", null)
-  const [logoSize, setLogoSize] = useKV<number>("qr-logo-size", 20)
-  const [logoPadding, setLogoPadding] = useKV<number>("qr-logo-padding", 10)
-  const [logoShape, setLogoShape] = useKV<"square" | "circle">("qr-logo-shape", "square")
+  const [logo, setLogo] = useLocalStorage<string | null>("qr-logo", null)
+  const [logoSize, setLogoSize] = useLocalStorage<number>("qr-logo-size", 20)
+  const [logoPadding, setLogoPadding] = useLocalStorage<number>("qr-logo-padding", 10)
+  const [logoShape, setLogoShape] = useLocalStorage<"square" | "circle">("qr-logo-shape", "square")
   
   const [urlError, setUrlError] = useState("")
   const [downloadDialogOpen, setDownloadDialogOpen] = useState(false)
