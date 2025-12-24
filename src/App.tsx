@@ -4,7 +4,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
-import { Link, TextAa, WifiHigh, IdentificationCard, QrCode, DownloadSimple } from "@phosphor-icons/react"
+import { Link, TextAa, WifiHigh, IdentificationCard, QrCode, DownloadSimple, GithubLogo, Globe } from "@phosphor-icons/react"
 import { toast } from "sonner"
 import QRCodeLib from "qrcode"
 
@@ -368,6 +368,31 @@ END:VCARD`
         onOpenChange={setDownloadDialogOpen}
         onDownload={handleDownload}
       />
+
+      <footer className="mt-16 pb-8">
+        <div className="flex items-center justify-center gap-2 text-muted-foreground text-sm">
+          <span>Made by</span>
+          <a 
+            href="https://ranjansharma.info.np/" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="font-semibold text-primary hover:text-accent transition-colors inline-flex items-center gap-1 group"
+          >
+            <Globe size={16} weight="duotone" className="group-hover:scale-110 transition-transform" />
+            Konsept
+          </a>
+          <span className="text-muted-foreground/50">•</span>
+          <a 
+            href="https://github.com/Konseptt" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="text-foreground/60 hover:text-primary transition-colors inline-flex items-center gap-1 group"
+          >
+            <GithubLogo size={16} weight="duotone" className="group-hover:scale-110 transition-transform" />
+            <span className="hidden sm:inline">GitHub</span>
+          </a>
+        </div>
+      </footer>
     </div>
   )
 }
