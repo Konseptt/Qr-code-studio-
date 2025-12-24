@@ -99,18 +99,12 @@ END:VCARD`
 
   const getFillColor = (fill: FillConfig | undefined): string => {
     if (!fill) return "#000000"
-    if (fill.type === "solid" && fill.solid) return fill.solid
-    if (fill.type === "gradient" && fill.gradient) return fill.gradient.colors[0]
-    if (fill.type === "pattern" && fill.pattern) return fill.pattern.color
-    return "#000000"
+    return fill.solid
   }
 
   const getBackgroundColor = (fill: FillConfig | undefined): string => {
     if (!fill) return "#ffffff"
-    if (fill.type === "solid" && fill.solid) return fill.solid
-    if (fill.type === "gradient" && fill.gradient) return fill.gradient.colors[1]
-    if (fill.type === "pattern" && fill.pattern) return fill.pattern.backgroundColor
-    return "#ffffff"
+    return fill.solid
   }
 
   const handleDownload = async (format: string, size: number) => {
