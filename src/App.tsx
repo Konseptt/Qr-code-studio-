@@ -38,6 +38,9 @@ function App() {
   const [foregroundColor, setForegroundColor] = useKV<string>("qr-fg-color", "#000000")
   const [backgroundColor, setBackgroundColor] = useKV<string>("qr-bg-color", "#FFFFFF")
   const [logo, setLogo] = useKV<string | null>("qr-logo", null)
+  const [logoSize, setLogoSize] = useKV<number>("qr-logo-size", 20)
+  const [logoPadding, setLogoPadding] = useKV<number>("qr-logo-padding", 10)
+  const [logoShape, setLogoShape] = useKV<"square" | "circle">("qr-logo-shape", "square")
   
   const [urlError, setUrlError] = useState("")
   const [downloadDialogOpen, setDownloadDialogOpen] = useState(false)
@@ -138,13 +141,34 @@ END:VCARD`
             img.src = logo
           })
 
-          const logoSize = size * 0.2
-          const x = (size - logoSize) / 2
-          const y = (size - logoSize) / 2
+          const calculatedLogoSize = size * ((logoSize || 20) / 100)
+          const x = (size - calculatedLogoSize) / 2
+          const y = (size - calculatedLogoSize) / 2
+
+          const bgSize = calculatedLogoSize + ((logoPadding || 10) * 2)
+          const bgX = (size - bgSize) / 2
+          const bgY = (size - bgSize) / 2
 
           ctx.fillStyle = backgroundColor || "#FFFFFF"
-          ctx.fillRect(x - 10, y - 10, logoSize + 20, logoSize + 20)
-          ctx.drawImage(img, x, y, logoSize, logoSize)
+
+          if (logoShape === "circle") {
+            ctx.beginPath()
+            ctx.arc(size / 2, size / 2, bgSize / 2, 0, Math.PI * 2)
+            ctx.fill()
+          } else {
+            ctx.fillRect(bgX, bgY, bgSize, bgSize)
+          }
+
+          if (logoShape === "circle") {
+            ctx.save()
+            ctx.beginPath()
+            ctx.arc(size / 2, size / 2, calculatedLogoSize / 2, 0, Math.PI * 2)
+            ctx.clip()
+            ctx.drawImage(img, x, y, calculatedLogoSize, calculatedLogoSize)
+            ctx.restore()
+          } else {
+            ctx.drawImage(img, x, y, calculatedLogoSize, calculatedLogoSize)
+          }
         }
 
         tempCanvas.toBlob((blob) => {
@@ -270,7 +294,16 @@ END:VCARD`
                 
                 <Separator />
                 
-                <LogoUpload logo={logo || null} onLogoChange={setLogo} />
+                <LogoUpload 
+                  logo={logo || null} 
+                  onLogoChange={setLogo}
+                  logoSize={logoSize || 20}
+                  onLogoSizeChange={setLogoSize}
+                  logoPadding={logoPadding || 10}
+                  onLogoPaddingChange={setLogoPadding}
+                  logoShape={logoShape || "square"}
+                  onLogoShapeChange={setLogoShape}
+                />
               </CardContent>
             </Card>
           </div>
@@ -287,6 +320,9 @@ END:VCARD`
                   foregroundColor={foregroundColor || "#000000"}
                   backgroundColor={backgroundColor || "#FFFFFF"}
                   logo={logo || null}
+                  logoSize={logoSize || 20}
+                  logoPadding={logoPadding || 10}
+                  logoShape={logoShape || "square"}
                   onCanvasReady={handleCanvasReady}
                 />
               </CardContent>

@@ -8,6 +8,9 @@ interface QRPreviewProps {
   foregroundColor: string
   backgroundColor: string
   logo: string | null
+  logoSize?: number
+  logoPadding?: number
+  logoShape?: "square" | "circle"
   onCanvasReady?: (canvas: HTMLCanvasElement) => void
 }
 
@@ -16,6 +19,9 @@ export function QRPreview({
   foregroundColor,
   backgroundColor,
   logo,
+  logoSize = 20,
+  logoPadding = 10,
+  logoShape = "square",
   onCanvasReady
 }: QRPreviewProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -51,14 +57,34 @@ export function QRPreview({
 
           const img = new window.Image()
           img.onload = () => {
-            const logoSize = size * 0.2
-            const x = (size - logoSize) / 2
-            const y = (size - logoSize) / 2
+            const calculatedLogoSize = size * (logoSize / 100)
+            const x = (size - calculatedLogoSize) / 2
+            const y = (size - calculatedLogoSize) / 2
+
+            const bgSize = calculatedLogoSize + (logoPadding * 2)
+            const bgX = (size - bgSize) / 2
+            const bgY = (size - bgSize) / 2
 
             ctx.fillStyle = backgroundColor
-            ctx.fillRect(x - 10, y - 10, logoSize + 20, logoSize + 20)
 
-            ctx.drawImage(img, x, y, logoSize, logoSize)
+            if (logoShape === "circle") {
+              ctx.beginPath()
+              ctx.arc(size / 2, size / 2, bgSize / 2, 0, Math.PI * 2)
+              ctx.fill()
+            } else {
+              ctx.fillRect(bgX, bgY, bgSize, bgSize)
+            }
+
+            if (logoShape === "circle") {
+              ctx.save()
+              ctx.beginPath()
+              ctx.arc(size / 2, size / 2, calculatedLogoSize / 2, 0, Math.PI * 2)
+              ctx.clip()
+              ctx.drawImage(img, x, y, calculatedLogoSize, calculatedLogoSize)
+              ctx.restore()
+            } else {
+              ctx.drawImage(img, x, y, calculatedLogoSize, calculatedLogoSize)
+            }
 
             if (onCanvasReady) {
               onCanvasReady(canvas)
@@ -70,7 +96,7 @@ export function QRPreview({
         }
       }
     )
-  }, [data, foregroundColor, backgroundColor, logo, onCanvasReady])
+  }, [data, foregroundColor, backgroundColor, logo, logoSize, logoPadding, logoShape, onCanvasReady])
 
   if (!data) {
     return (
