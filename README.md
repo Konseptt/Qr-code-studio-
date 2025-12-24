@@ -7,33 +7,33 @@ A modern, feature-rich QR Code Generator built with React, TypeScript, and Tailw
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4.0-06B6D4)
 
-## ✨ Features
+## Features
 
 - **Multiple QR Code Types**
-  - 🔗 URL QR Codes
-  - 📝 Plain Text QR Codes
-  - 📶 WiFi Credentials (WPA/WPA2/WEP/Open)
-  - 👤 Contact Cards (vCard format)
-  - 📦 Bulk URL Generation
+  - URL QR Codes
+  - Plain Text QR Codes
+  - WiFi Credentials (WPA/WPA2/WEP/Open)
+  - Contact Cards (vCard format)
+  - Bulk URL Generation
 
 - **Customization Options**
-  - 🎨 Custom foreground and background colors
-  - 🌈 Gradient fills support
-  - 🖼️ Logo/image embedding
-  - ⚙️ Adjustable logo size, padding, and shape (square/circle)
+  - Custom foreground and background colors
+  - Gradient fills support
+  - Logo/image embedding
+  - Adjustable logo size, padding, and shape (square/circle)
 
 - **Export Options**
-  - 📥 Download as PNG, SVG, or JPEG
-  - 📦 Bulk download as ZIP file
-  - 🔍 High-quality output
+  - Download as PNG, SVG, or JPEG
+  - Bulk download as ZIP file
+  - High-quality output
 
 - **Modern UI/UX**
-  - 🌙 Beautiful dark/light theme support
-  - ✨ Smooth animations with Framer Motion
-  - 🎉 Confetti celebrations
-  - 📱 Fully responsive design
+  - Beautiful dark/light theme support
+  - Smooth animations with Framer Motion
+  - Confetti celebrations
+  - Fully responsive design
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 
@@ -60,7 +60,7 @@ npm run dev
 
 4. Open your browser and navigate to `http://localhost:5173`
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 - **Frontend Framework:** React 19
 - **Language:** TypeScript
@@ -73,7 +73,7 @@ npm run dev
 - **Form Handling:** React Hook Form + Zod
 - **Notifications:** Sonner
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 qr-code-studio/
@@ -101,7 +101,7 @@ qr-code-studio/
 └── vite.config.ts
 ```
 
-## 🎯 Usage
+## Usage
 
 ### Creating a QR Code
 
@@ -117,7 +117,7 @@ qr-code-studio/
 2. Enter multiple URLs (one per line)
 3. Click "Download All" to get a ZIP file with all QR codes
 
-## 🤝 Contributing
+## Contributing
 
 Contributions are welcome! Please feel free to submit a Pull Request.
 
@@ -127,17 +127,17 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 4. Push to the branch (`git push origin feature/AmazingFeature`)
 5. Open a Pull Request
 
-## 📄 License
+## License
 
 This project is open source and available under the [MIT License](LICENSE).
 
-## 👨‍💻 Author
+## Author
 
 **Konseptt**
 
 - GitHub: [@Konseptt](https://github.com/Konseptt)
 
-## 🙏 Acknowledgments
+## Acknowledgments
 
 - [Radix UI](https://www.radix-ui.com/) for accessible UI primitives
 - [shadcn/ui](https://ui.shadcn.com/) for beautiful component designs
@@ -146,4 +146,4 @@ This project is open source and available under the [MIT License](LICENSE).
 
 ---
 
-Made with ❤️ by Konseptt
+Made by Konseptt
