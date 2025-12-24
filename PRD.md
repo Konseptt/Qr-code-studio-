@@ -20,11 +20,11 @@ This is a single-view application with multiple feature areas (data input, custo
 - **Success criteria**: QR code accurately encodes the input data and can be scanned to retrieve the exact information
 
 ### Color Customization
-- **Functionality**: Users pick custom foreground (QR pattern) and background colors using color pickers
-- **Purpose**: Allows brand alignment and visual distinction while maintaining scannability
-- **Trigger**: User clicks color picker inputs
-- **Progression**: Click color picker → Select color from palette → Preview updates in real-time → Verify contrast is sufficient
-- **Success criteria**: Selected colors apply to QR code preview, maintain sufficient contrast for scanning, and persist through regeneration
+- **Functionality**: Users pick custom foreground (QR pattern) and background fills including solid colors, gradients (linear/radial), and patterns (dots, grid, stripes, zigzag, waves)
+- **Purpose**: Allows brand alignment and visual distinction while maintaining scannability with advanced styling options
+- **Trigger**: User clicks fill picker inputs
+- **Progression**: Click fill picker → Select fill type (solid/gradient/pattern) → Configure fill properties → Preview updates in real-time → Verify contrast is sufficient
+- **Success criteria**: Selected fills apply to QR code preview, maintain sufficient contrast for scanning, and persist through regeneration
 
 ### Logo Upload & Integration
 - **Functionality**: Users upload an image file to place in the QR code center
@@ -51,7 +51,8 @@ This is a single-view application with multiple feature areas (data input, custo
 
 - **Empty Input Fields**: Display helpful placeholder text and disable QR generation until minimum required data is entered
 - **Invalid Data Format**: Validate URLs, email addresses, and phone numbers in real-time with inline error messages
-- **Low Contrast Colors**: Warn users when foreground/background color combinations may affect scannability and suggest adjustments
+- **Low Contrast Colors/Fills**: Warn users when foreground/background fill combinations may affect scannability and suggest adjustments
+- **Gradient/Pattern Scannability**: Automatically warn when using complex fills that may reduce scan reliability
 - **Oversized Logos**: Automatically resize uploaded logos to safe dimensions that preserve QR code functionality
 - **Unsupported Image Formats**: Accept only common formats (PNG, JPG, SVG) and show clear error for others
 - **Very Long Text**: Truncate or warn when text length would create too complex/large QR code
@@ -100,21 +101,23 @@ Animations should provide clear functional feedback while adding moments of deli
 ## Component Selection
 
 - **Components**:
-  - **Tabs**: For data type selection (URL, Text, Wi-Fi, Contact) with clear visual distinction between active and inactive states
+  - **Tabs**: For data type selection (URL, Text, Wi-Fi, Contact) and fill type selection (Solid, Gradient, Pattern) with clear visual distinction between active and inactive states
   - **Card**: To contain input sections, customization controls, and preview area with subtle elevation
   - **Input**: Standard text inputs for URLs, text, and contact information with clear focus states
   - **Label**: Paired with all inputs for accessibility and clarity
   - **Button**: Primary buttons for generation and download, secondary for reset/clear actions
-  - **Popover**: For color picker interface attached to color input triggers
+  - **Popover**: For fill picker interface attached to fill input triggers
   - **Dialog**: For format selection and resolution options before download
+  - **Select**: For gradient type and pattern type selection
+  - **Slider**: For gradient angle, pattern scale adjustments
   - **Separator**: To divide major sections visually (input vs. preview vs. customization)
   - **Badge**: To display active data type and format selections
   - **Alert**: For validation errors and scannability warnings
   
 - **Customizations**:
-  - **Color Input Component**: Custom component combining a color preview swatch with label and popover trigger
+  - **Fill Picker Component**: Custom component combining a fill preview swatch with tabs for solid/gradient/pattern options
   - **Logo Upload Zone**: Custom drag-and-drop area with preview thumbnail and remove option
-  - **QR Preview Canvas**: Custom canvas-based component for real-time QR code rendering with responsive sizing
+  - **QR Preview Canvas**: Custom canvas-based component for real-time QR code rendering with gradient/pattern support and responsive sizing
   
 - **States**:
   - Buttons: Default (teal bg), Hover (lighter teal), Active (pressed scale 0.98), Disabled (muted gray)

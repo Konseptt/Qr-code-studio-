@@ -12,7 +12,7 @@ import { UrlInput } from "@/components/UrlInput"
 import { TextInput } from "@/components/TextInput"
 import { WifiInput } from "@/components/WifiInput"
 import { ContactInput } from "@/components/ContactInput"
-import { ColorPicker } from "@/components/ColorPicker"
+import { FillPicker, type FillConfig } from "@/components/FillPicker"
 import { LogoUpload } from "@/components/LogoUpload"
 import { QRPreview } from "@/components/QRPreview"
 import { DownloadDialog } from "@/components/DownloadDialog"
@@ -35,8 +35,14 @@ function App() {
   const [contactPhone, setContactPhone] = useKV<string>("qr-contact-phone", "")
   const [contactOrganization, setContactOrganization] = useKV<string>("qr-contact-org", "")
   
-  const [foregroundColor, setForegroundColor] = useKV<string>("qr-fg-color", "#000000")
-  const [backgroundColor, setBackgroundColor] = useKV<string>("qr-bg-color", "#FFFFFF")
+  const [foregroundFill, setForegroundFill] = useKV<FillConfig>("qr-fg-fill", { 
+    type: "solid", 
+    solid: "#000000" 
+  })
+  const [backgroundFill, setBackgroundFill] = useKV<FillConfig>("qr-bg-fill", { 
+    type: "solid", 
+    solid: "#FFFFFF" 
+  })
   const [logo, setLogo] = useKV<string | null>("qr-logo", null)
   const [logoSize, setLogoSize] = useKV<number>("qr-logo-size", 20)
   const [logoPadding, setLogoPadding] = useKV<number>("qr-logo-padding", 10)
@@ -91,6 +97,22 @@ END:VCARD`
     setCurrentCanvas(canvas)
   }, [])
 
+  const getFillColor = (fill: FillConfig | undefined): string => {
+    if (!fill) return "#000000"
+    if (fill.type === "solid" && fill.solid) return fill.solid
+    if (fill.type === "gradient" && fill.gradient) return fill.gradient.colors[0]
+    if (fill.type === "pattern" && fill.pattern) return fill.pattern.color
+    return "#000000"
+  }
+
+  const getBackgroundColor = (fill: FillConfig | undefined): string => {
+    if (!fill) return "#ffffff"
+    if (fill.type === "solid" && fill.solid) return fill.solid
+    if (fill.type === "gradient" && fill.gradient) return fill.gradient.colors[1]
+    if (fill.type === "pattern" && fill.pattern) return fill.pattern.backgroundColor
+    return "#ffffff"
+  }
+
   const handleDownload = async (format: string, size: number) => {
     if (!currentCanvas && format !== 'svg') {
       toast.error("QR code not ready. Please wait a moment.")
@@ -102,8 +124,8 @@ END:VCARD`
         const svgString = await QRCodeLib.toString(qrData, {
           type: 'svg',
           color: {
-            dark: foregroundColor,
-            light: backgroundColor
+            dark: getFillColor(foregroundFill),
+            light: getBackgroundColor(backgroundFill)
           },
           errorCorrectionLevel: 'H',
           margin: 2
@@ -128,8 +150,8 @@ END:VCARD`
           width: size,
           margin: 2,
           color: {
-            dark: foregroundColor,
-            light: backgroundColor
+            dark: getFillColor(foregroundFill),
+            light: getBackgroundColor(backgroundFill)
           },
           errorCorrectionLevel: 'H'
         })
@@ -149,7 +171,7 @@ END:VCARD`
           const bgX = (size - bgSize) / 2
           const bgY = (size - bgSize) / 2
 
-          ctx.fillStyle = backgroundColor || "#FFFFFF"
+          ctx.fillStyle = getBackgroundColor(backgroundFill)
 
           if (logoShape === "circle") {
             ctx.beginPath()
@@ -280,15 +302,15 @@ END:VCARD`
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="grid sm:grid-cols-2 gap-4">
-                  <ColorPicker
-                    label="Foreground Color"
-                    value={foregroundColor || "#000000"}
-                    onChange={setForegroundColor}
+                  <FillPicker
+                    label="Foreground Fill"
+                    value={foregroundFill || { type: "solid", solid: "#000000" }}
+                    onChange={setForegroundFill}
                   />
-                  <ColorPicker
-                    label="Background Color"
-                    value={backgroundColor || "#FFFFFF"}
-                    onChange={setBackgroundColor}
+                  <FillPicker
+                    label="Background Fill"
+                    value={backgroundFill || { type: "solid", solid: "#FFFFFF" }}
+                    onChange={setBackgroundFill}
                   />
                 </div>
                 
@@ -317,8 +339,8 @@ END:VCARD`
               <CardContent>
                 <QRPreview
                   data={qrData}
-                  foregroundColor={foregroundColor || "#000000"}
-                  backgroundColor={backgroundColor || "#FFFFFF"}
+                  foregroundFill={foregroundFill || { type: "solid", solid: "#000000" }}
+                  backgroundFill={backgroundFill || { type: "solid", solid: "#FFFFFF" }}
                   logo={logo || null}
                   logoSize={logoSize || 20}
                   logoPadding={logoPadding || 10}
