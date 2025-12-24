@@ -40,6 +40,13 @@ This is a single-view application with multiple feature areas (data input, custo
 - **Progression**: User makes change → QR code regenerates instantly → Preview displays new result
 - **Success criteria**: Preview updates within 100ms of changes, accurately reflects all customizations, and is scannable from screen
 
+### Animated Scanner Preview
+- **Functionality**: Users can trigger an animated scanner overlay that simulates a mobile device scanning the QR code
+- **Purpose**: Provides interactive feedback showing how the QR code would appear when being scanned, adds engaging visual element
+- **Trigger**: User clicks "Preview Scanner Animation" button
+- **Progression**: Click button → Corner brackets appear → Scanning laser line animates from top to bottom → Success checkmark appears → Animation completes and resets
+- **Success criteria**: Animation runs smoothly for 2 seconds with laser effect and corner indicators, button toggles between active/inactive states
+
 ### Multi-format Download
 - **Functionality**: Export QR code as PNG, SVG, or JPEG with customizable resolution
 - **Purpose**: Supports various use cases from web graphics to print materials
@@ -96,7 +103,7 @@ Typefaces should communicate technical precision while maintaining approachabili
 
 ## Animations
 
-Animations provide both functional feedback and delightful moments throughout the experience. The page loads with staggered entrance animations for each section (header, input card, customization card, preview). Cards lift and scale on hover with smooth spring physics. Tab content slides in from the side when switching between data types. The QR code preview animates with a scale-in effect when generated. Color pickers feature playful rotation and scale effects on swatches. Logo upload areas respond with wiggle animations. Sliders display numeric values that pop when adjusted. Download buttons include gradient shimmer effects on hover and trigger confetti bursts on click. Background features floating gradient orbs that pulse and drift. A custom cursor with a ring follows the mouse pointer, expanding on interactive elements. All animations use physics-based easing (spring dynamics) for organic, natural motion.
+Animations provide both functional feedback and delightful moments throughout the experience. The page loads with staggered entrance animations for each section (header, input card, customization card, preview). Cards lift and scale on hover with smooth spring physics. Tab content slides in from the side when switching between data types. The QR code preview animates with a scale-in effect when generated. Color pickers feature playful rotation and scale effects on swatches. Logo upload areas respond with wiggle animations. Sliders display numeric values that pop when adjusted. Download buttons include gradient shimmer effects on hover and trigger confetti bursts on click. Background features floating gradient orbs that pulse and drift. A custom cursor with a ring follows the mouse pointer, expanding on interactive elements. The scanner preview animation shows a laser line sweeping vertically with corner brackets and a pulsing background overlay, ending with a success checkmark. All animations use physics-based easing (spring dynamics) for organic, natural motion.
 
 ## Component Selection
 
@@ -136,7 +143,8 @@ Animations provide both functional feedback and delightful moments throughout th
   - DownloadSimple: Download action
   - ArrowClockwise: Regenerate/reset
   - Warning: Validation alerts
-  - Check: Success confirmation
+  - Check: Success confirmation and scanner complete state
+  - DeviceMobile: Scanner preview toggle button
   
 - **Spacing**:
   - Page padding: p-6 (24px) on mobile, p-8 (32px) on desktop

@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react"
 import QRCode from "qrcode"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Warning } from "@phosphor-icons/react"
+import { Button } from "@/components/ui/button"
+import { Warning, DeviceMobile } from "@phosphor-icons/react"
 import { motion, AnimatePresence } from "framer-motion"
 import type { FillConfig } from "@/components/FillPicker"
+import { ScannerOverlay } from "@/components/ScannerOverlay"
 
 interface QRPreviewProps {
   data: string
@@ -29,6 +31,7 @@ export function QRPreview({
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const hasLowContrast = checkFillContrast(foregroundFill, backgroundFill)
   const [isGenerating, setIsGenerating] = useState(false)
+  const [scannerActive, setScannerActive] = useState(false)
 
   useEffect(() => {
     if (!canvasRef.current || !data) return
@@ -161,7 +164,33 @@ export function QRPreview({
           transition={{ type: "spring", stiffness: 200, damping: 20 }}
           key={data}
         />
+
+        <AnimatePresence>
+          {scannerActive && (
+            <ScannerOverlay 
+              isActive={scannerActive} 
+              onScanComplete={() => {
+                setTimeout(() => setScannerActive(false), 1500)
+              }}
+            />
+          )}
+        </AnimatePresence>
       </div>
+
+      <motion.div
+        whileHover={{ scale: 1.02 }}
+        whileTap={{ scale: 0.98 }}
+      >
+        <Button
+          variant={scannerActive ? "default" : "outline"}
+          className="w-full gap-2"
+          onClick={() => setScannerActive(!scannerActive)}
+          disabled={isGenerating}
+        >
+          <DeviceMobile size={20} weight="duotone" />
+          {scannerActive ? "Scanning..." : "Preview Scanner Animation"}
+        </Button>
+      </motion.div>
     </div>
   )
 }
