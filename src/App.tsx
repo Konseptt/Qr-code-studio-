@@ -1,5 +1,317 @@
+import { useState, useCallback } from "react"
+import { useKV } from "@github/spark/hooks"
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Separator } from "@/components/ui/separator"
+import { Link, TextAa, WifiHigh, IdentificationCard, QrCode, DownloadSimple } from "@phosphor-icons/react"
+import { toast } from "sonner"
+import QRCodeLib from "qrcode"
+
+import { UrlInput } from "@/components/UrlInput"
+import { TextInput } from "@/components/TextInput"
+import { WifiInput } from "@/components/WifiInput"
+import { ContactInput } from "@/components/ContactInput"
+import { ColorPicker } from "@/components/ColorPicker"
+import { LogoUpload } from "@/components/LogoUpload"
+import { QRPreview } from "@/components/QRPreview"
+import { DownloadDialog } from "@/components/DownloadDialog"
+
+type DataType = "url" | "text" | "wifi" | "contact"
+
 function App() {
-    return <div></div>
+  const [dataType, setDataType] = useKV<DataType>("qr-data-type", "url")
+  
+  const [urlData, setUrlData] = useKV<string>("qr-url", "")
+  const [textData, setTextData] = useKV<string>("qr-text", "")
+  
+  const [wifiSsid, setWifiSsid] = useKV<string>("qr-wifi-ssid", "")
+  const [wifiPassword, setWifiPassword] = useKV<string>("qr-wifi-password", "")
+  const [wifiEncryption, setWifiEncryption] = useKV<string>("qr-wifi-encryption", "WPA")
+  
+  const [contactFirstName, setContactFirstName] = useKV<string>("qr-contact-first-name", "")
+  const [contactLastName, setContactLastName] = useKV<string>("qr-contact-last-name", "")
+  const [contactEmail, setContactEmail] = useKV<string>("qr-contact-email", "")
+  const [contactPhone, setContactPhone] = useKV<string>("qr-contact-phone", "")
+  const [contactOrganization, setContactOrganization] = useKV<string>("qr-contact-org", "")
+  
+  const [foregroundColor, setForegroundColor] = useKV<string>("qr-fg-color", "#000000")
+  const [backgroundColor, setBackgroundColor] = useKV<string>("qr-bg-color", "#FFFFFF")
+  const [logo, setLogo] = useKV<string | null>("qr-logo", null)
+  
+  const [urlError, setUrlError] = useState("")
+  const [downloadDialogOpen, setDownloadDialogOpen] = useState(false)
+  const [currentCanvas, setCurrentCanvas] = useState<HTMLCanvasElement | null>(null)
+
+  const validateUrl = (url: string): boolean => {
+    if (!url) {
+      setUrlError("URL is required")
+      return false
+    }
+    try {
+      new URL(url)
+      setUrlError("")
+      return true
+    } catch {
+      setUrlError("Please enter a valid URL (e.g., https://example.com)")
+      return false
+    }
+  }
+
+  const getQRData = (): string => {
+    switch (dataType) {
+      case "url":
+        return urlData || ""
+      case "text":
+        return textData || ""
+      case "wifi":
+        const encType = wifiEncryption === "nopass" ? "nopass" : wifiEncryption
+        return `WIFI:T:${encType};S:${wifiSsid || ""};P:${wifiPassword || ""};;`
+      case "contact":
+        return `BEGIN:VCARD
+VERSION:3.0
+FN:${contactFirstName || ""} ${contactLastName || ""}
+N:${contactLastName || ""};${contactFirstName || ""};;;
+EMAIL:${contactEmail || ""}
+TEL:${contactPhone || ""}
+ORG:${contactOrganization || ""}
+END:VCARD`
+      default:
+        return ""
+    }
+  }
+
+  const qrData = getQRData()
+  const canGenerate = qrData.trim().length > 0 && (dataType !== "url" || !urlError)
+
+  const handleCanvasReady = useCallback((canvas: HTMLCanvasElement) => {
+    setCurrentCanvas(canvas)
+  }, [])
+
+  const handleDownload = async (format: string, size: number) => {
+    if (!currentCanvas && format !== 'svg') {
+      toast.error("QR code not ready. Please wait a moment.")
+      return
+    }
+
+    try {
+      if (format === 'svg') {
+        const svgString = await QRCodeLib.toString(qrData, {
+          type: 'svg',
+          color: {
+            dark: foregroundColor,
+            light: backgroundColor
+          },
+          errorCorrectionLevel: 'H',
+          margin: 2
+        })
+
+        const blob = new Blob([svgString], { type: 'image/svg+xml' })
+        const url = URL.createObjectURL(blob)
+        const a = document.createElement('a')
+        a.href = url
+        a.download = `qrcode.svg`
+        a.click()
+        URL.revokeObjectURL(url)
+      } else {
+        const tempCanvas = document.createElement('canvas')
+        tempCanvas.width = size
+        tempCanvas.height = size
+        const ctx = tempCanvas.getContext('2d')
+        
+        if (!ctx || !currentCanvas) return
+
+        await QRCodeLib.toCanvas(tempCanvas, qrData, {
+          width: size,
+          margin: 2,
+          color: {
+            dark: foregroundColor,
+            light: backgroundColor
+          },
+          errorCorrectionLevel: 'H'
+        })
+
+        if (logo) {
+          const img = new window.Image()
+          await new Promise((resolve) => {
+            img.onload = resolve
+            img.src = logo
+          })
+
+          const logoSize = size * 0.2
+          const x = (size - logoSize) / 2
+          const y = (size - logoSize) / 2
+
+          ctx.fillStyle = backgroundColor || "#FFFFFF"
+          ctx.fillRect(x - 10, y - 10, logoSize + 20, logoSize + 20)
+          ctx.drawImage(img, x, y, logoSize, logoSize)
+        }
+
+        tempCanvas.toBlob((blob) => {
+          if (!blob) return
+          const url = URL.createObjectURL(blob)
+          const a = document.createElement('a')
+          a.href = url
+          a.download = `qrcode.${format}`
+          a.click()
+          URL.revokeObjectURL(url)
+          toast.success(`QR code downloaded as ${format.toUpperCase()}`)
+        }, `image/${format}`)
+      }
+    } catch (error) {
+      console.error('Download error:', error)
+      toast.error("Failed to download QR code")
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-background text-foreground p-6 md:p-8">
+      <div className="max-w-7xl mx-auto space-y-8">
+        <header className="space-y-2">
+          <div className="flex items-center gap-3">
+            <QrCode size={40} weight="duotone" className="text-primary" />
+            <h1 className="text-4xl font-bold tracking-tight">QR Code Generator</h1>
+          </div>
+          <p className="text-muted-foreground text-lg">
+            Create customized QR codes for URLs, text, Wi-Fi, and contact information
+          </p>
+        </header>
+
+        <div className="grid lg:grid-cols-2 gap-8">
+          <div className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Data Input</CardTitle>
+                <CardDescription>Choose a type and enter your data</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Tabs value={dataType} onValueChange={(v) => setDataType(v as DataType)}>
+                  <TabsList className="grid w-full grid-cols-4 mb-6">
+                    <TabsTrigger value="url" className="gap-2">
+                      <Link size={16} weight="bold" />
+                      <span className="hidden sm:inline">URL</span>
+                    </TabsTrigger>
+                    <TabsTrigger value="text" className="gap-2">
+                      <TextAa size={16} weight="bold" />
+                      <span className="hidden sm:inline">Text</span>
+                    </TabsTrigger>
+                    <TabsTrigger value="wifi" className="gap-2">
+                      <WifiHigh size={16} weight="bold" />
+                      <span className="hidden sm:inline">Wi-Fi</span>
+                    </TabsTrigger>
+                    <TabsTrigger value="contact" className="gap-2">
+                      <IdentificationCard size={16} weight="bold" />
+                      <span className="hidden sm:inline">Contact</span>
+                    </TabsTrigger>
+                  </TabsList>
+
+                  <TabsContent value="url">
+                    <UrlInput
+                      value={urlData || ""}
+                      onChange={(v) => {
+                        setUrlData(v)
+                        if (v) validateUrl(v)
+                      }}
+                      error={urlError}
+                    />
+                  </TabsContent>
+
+                  <TabsContent value="text">
+                    <TextInput value={textData || ""} onChange={setTextData} />
+                  </TabsContent>
+
+                  <TabsContent value="wifi">
+                    <WifiInput
+                      ssid={wifiSsid || ""}
+                      password={wifiPassword || ""}
+                      encryption={wifiEncryption || "WPA"}
+                      onSsidChange={setWifiSsid}
+                      onPasswordChange={setWifiPassword}
+                      onEncryptionChange={setWifiEncryption}
+                    />
+                  </TabsContent>
+
+                  <TabsContent value="contact">
+                    <ContactInput
+                      firstName={contactFirstName || ""}
+                      lastName={contactLastName || ""}
+                      email={contactEmail || ""}
+                      phone={contactPhone || ""}
+                      organization={contactOrganization || ""}
+                      onFirstNameChange={setContactFirstName}
+                      onLastNameChange={setContactLastName}
+                      onEmailChange={setContactEmail}
+                      onPhoneChange={setContactPhone}
+                      onOrganizationChange={setContactOrganization}
+                    />
+                  </TabsContent>
+                </Tabs>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Customization</CardTitle>
+                <CardDescription>Personalize colors and add a logo</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <ColorPicker
+                    label="Foreground Color"
+                    value={foregroundColor || "#000000"}
+                    onChange={setForegroundColor}
+                  />
+                  <ColorPicker
+                    label="Background Color"
+                    value={backgroundColor || "#FFFFFF"}
+                    onChange={setBackgroundColor}
+                  />
+                </div>
+                
+                <Separator />
+                
+                <LogoUpload logo={logo || null} onLogoChange={setLogo} />
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Preview</CardTitle>
+                <CardDescription>Your QR code will appear here</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <QRPreview
+                  data={qrData}
+                  foregroundColor={foregroundColor || "#000000"}
+                  backgroundColor={backgroundColor || "#FFFFFF"}
+                  logo={logo || null}
+                  onCanvasReady={handleCanvasReady}
+                />
+              </CardContent>
+            </Card>
+
+            <Button
+              size="lg"
+              className="w-full gap-2"
+              disabled={!canGenerate}
+              onClick={() => setDownloadDialogOpen(true)}
+            >
+              <DownloadSimple size={20} weight="bold" />
+              Download QR Code
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      <DownloadDialog
+        open={downloadDialogOpen}
+        onOpenChange={setDownloadDialogOpen}
+        onDownload={handleDownload}
+      />
+    </div>
+  )
 }
 
 export default App
