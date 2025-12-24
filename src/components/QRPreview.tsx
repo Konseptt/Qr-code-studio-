@@ -1,7 +1,8 @@
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import QRCode from "qrcode"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Warning } from "@phosphor-icons/react"
+import { motion, AnimatePresence } from "framer-motion"
 import type { FillConfig } from "@/components/FillPicker"
 
 interface QRPreviewProps {
@@ -27,10 +28,12 @@ export function QRPreview({
 }: QRPreviewProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const hasLowContrast = checkFillContrast(foregroundFill, backgroundFill)
+  const [isGenerating, setIsGenerating] = useState(false)
 
   useEffect(() => {
     if (!canvasRef.current || !data) return
 
+    setIsGenerating(true)
     const canvas = canvasRef.current
     const size = 400
 
@@ -49,8 +52,11 @@ export function QRPreview({
       (error) => {
         if (error) {
           console.error('QR Code generation error:', error)
+          setIsGenerating(false)
           return
         }
+        
+        setIsGenerating(false)
 
         const ctx = canvas.getContext('2d')
         if (!ctx) return
@@ -109,21 +115,51 @@ export function QRPreview({
 
   return (
     <div className="space-y-4">
-      {hasLowContrast && (
-        <Alert variant="destructive">
-          <Warning className="h-4 w-4" />
-          <AlertDescription>
-            Low contrast between colors may affect scannability. Consider using darker foreground or lighter background colors.
-          </AlertDescription>
-        </Alert>
-      )}
-      <div className="flex items-center justify-center p-8 border border-border rounded-lg bg-card">
-        <canvas
+      <AnimatePresence>
+        {hasLowContrast && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+          >
+            <Alert variant="destructive">
+              <Warning className="h-4 w-4" />
+              <AlertDescription>
+                Low contrast between colors may affect scannability. Consider using darker foreground or lighter background colors.
+              </AlertDescription>
+            </Alert>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      
+      <div className="relative flex items-center justify-center p-8 border border-border rounded-lg bg-card overflow-hidden">
+        <AnimatePresence mode="wait">
+          {isGenerating && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="absolute inset-0 flex items-center justify-center bg-card/80 backdrop-blur-sm z-10"
+            >
+              <motion.div
+                animate={{ rotate: 360 }}
+                transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full"
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
+        
+        <motion.canvas
           ref={canvasRef}
           className="max-w-full h-auto"
           style={{
             imageRendering: 'pixelated'
           }}
+          initial={{ scale: 0.8, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ type: "spring", stiffness: 200, damping: 20 }}
+          key={data}
         />
       </div>
     </div>

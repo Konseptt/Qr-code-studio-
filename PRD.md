@@ -1,11 +1,11 @@
 # Planning Guide
 
-A modern QR code generator that transforms user data into scannable QR codes with extensive customization options including colors, logos, and multiple export formats.
+A modern QR code generator with delightful animations and interactive elements that transforms user data into scannable QR codes with extensive customization options including colors, logos, and multiple export formats.
 
 **Experience Qualities**:
-1. **Empowering** - Users feel in control with extensive customization options that let them create QR codes that match their brand and style perfectly.
-2. **Intuitive** - The interface guides users through data input and customization with clear visual feedback and immediate previews of their changes.
-3. **Professional** - The output quality and customization depth meet business needs, producing QR codes suitable for marketing materials, business cards, and digital assets.
+1. **Delightful** - Users experience playful animations, smooth transitions, and interactive elements that make QR code generation feel magical and engaging.
+2. **Empowering** - Users feel in control with extensive customization options that let them create QR codes that match their brand and style perfectly.
+3. **Intuitive** - The interface guides users through data input and customization with clear visual feedback and immediate previews of their changes.
 
 **Complexity Level**: Light Application (multiple features with basic state)
 This is a single-view application with multiple feature areas (data input, customization, preview, export) that maintains state for user inputs and generated QR codes but doesn't require complex navigation or advanced data structures.
@@ -60,7 +60,7 @@ This is a single-view application with multiple feature areas (data input, custo
 
 ## Design Direction
 
-The design should evoke feelings of creativity, precision, and modernity. Users should feel like they're using a professional tool that's both powerful and approachable. The interface should feel clean and spacious, with vibrant teal accents that energize the experience against a sophisticated dark gray foundation. Interactions should feel smooth and responsive, with satisfying visual feedback that confirms every action.
+The design should evoke feelings of creativity, joy, and modern sophistication. Users should feel like they're using a professional tool that's both powerful and playful. The interface features smooth animations, floating background elements, interactive hover effects, and delightful micro-interactions that celebrate every action. Cards respond with 3D-like depth on hover, buttons animate with gradient shimmer effects, and successful downloads trigger confetti celebrations. A custom cursor follower adds an extra layer of polish on desktop.
 
 ## Color Selection
 
@@ -96,7 +96,7 @@ Typefaces should communicate technical precision while maintaining approachabili
 
 ## Animations
 
-Animations should provide clear functional feedback while adding moments of delight during QR code generation and customization. Use smooth, physics-based transitions (250-300ms with ease-out curves) for state changes like tab switching and panel expansion. The QR code preview should update instantly without animation to maintain responsiveness, but the initial generation can include a subtle scale-in effect (150ms) to celebrate creation. Color picker interactions and button hovers should respond with quick 100ms transitions. Logo upload should show a smooth fade-in once processed. Download actions can include a satisfying scale+fade animation to confirm success.
+Animations provide both functional feedback and delightful moments throughout the experience. The page loads with staggered entrance animations for each section (header, input card, customization card, preview). Cards lift and scale on hover with smooth spring physics. Tab content slides in from the side when switching between data types. The QR code preview animates with a scale-in effect when generated. Color pickers feature playful rotation and scale effects on swatches. Logo upload areas respond with wiggle animations. Sliders display numeric values that pop when adjusted. Download buttons include gradient shimmer effects on hover and trigger confetti bursts on click. Background features floating gradient orbs that pulse and drift. A custom cursor with a ring follows the mouse pointer, expanding on interactive elements. All animations use physics-based easing (spring dynamics) for organic, natural motion.
 
 ## Component Selection
 

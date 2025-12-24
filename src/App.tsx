@@ -1,12 +1,14 @@
-import { useState, useCallback } from "react"
+import { useState, useCallback, useEffect } from "react"
 import { useKV } from "@github/spark/hooks"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
-import { Link, TextAa, WifiHigh, IdentificationCard, QrCode, DownloadSimple, GithubLogo, Globe } from "@phosphor-icons/react"
+import { Link, TextAa, WifiHigh, IdentificationCard, QrCode, DownloadSimple, GithubLogo, Globe, Sparkle } from "@phosphor-icons/react"
 import { toast } from "sonner"
 import QRCodeLib from "qrcode"
+import { motion, AnimatePresence } from "framer-motion"
+import confetti from "canvas-confetti"
 
 import { UrlInput } from "@/components/UrlInput"
 import { TextInput } from "@/components/TextInput"
@@ -16,6 +18,8 @@ import { FillPicker, type FillConfig } from "@/components/FillPicker"
 import { LogoUpload } from "@/components/LogoUpload"
 import { QRPreview } from "@/components/QRPreview"
 import { DownloadDialog } from "@/components/DownloadDialog"
+import { FloatingShapes } from "@/components/FloatingShapes"
+import { CursorFollower } from "@/components/CursorFollower"
 
 type DataType = "url" | "text" | "wifi" | "contact"
 
@@ -51,6 +55,7 @@ function App() {
   const [urlError, setUrlError] = useState("")
   const [downloadDialogOpen, setDownloadDialogOpen] = useState(false)
   const [currentCanvas, setCurrentCanvas] = useState<HTMLCanvasElement | null>(null)
+  const [showSparkle, setShowSparkle] = useState(false)
 
   const validateUrl = (url: string): boolean => {
     if (!url) {
@@ -93,6 +98,14 @@ END:VCARD`
   const qrData = getQRData()
   const canGenerate = qrData.trim().length > 0 && (dataType !== "url" || !urlError)
 
+  useEffect(() => {
+    if (canGenerate && qrData) {
+      setShowSparkle(true)
+      const timer = setTimeout(() => setShowSparkle(false), 2000)
+      return () => clearTimeout(timer)
+    }
+  }, [qrData, canGenerate])
+
   const handleCanvasReady = useCallback((canvas: HTMLCanvasElement) => {
     setCurrentCanvas(canvas)
   }, [])
@@ -112,6 +125,13 @@ END:VCARD`
       toast.error("QR code not ready. Please wait a moment.")
       return
     }
+
+    confetti({
+      particleCount: 100,
+      spread: 70,
+      origin: { y: 0.6 },
+      colors: ['#5BC5C5', '#75D8D8', '#4AB3B3', '#3AA3A3']
+    })
 
     try {
       if (format === 'svg') {
@@ -205,21 +225,60 @@ END:VCARD`
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground p-6 md:p-8">
-      <div className="max-w-7xl mx-auto space-y-8">
-        <header className="space-y-2">
+    <div className="min-h-screen bg-background text-foreground p-6 md:p-8 relative overflow-hidden">
+      <CursorFollower />
+      <FloatingShapes />
+      
+      <div className="max-w-7xl mx-auto space-y-8 relative z-10">
+        <motion.header 
+          className="space-y-2"
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+        >
           <div className="flex items-center gap-3">
-            <QrCode size={40} weight="duotone" className="text-primary" />
-            <h1 className="text-4xl font-bold tracking-tight">QR Code Generator</h1>
+            <motion.div
+              animate={{ 
+                rotate: showSparkle ? [0, -10, 10, -10, 0] : 0,
+                scale: showSparkle ? [1, 1.1, 1] : 1
+              }}
+              transition={{ duration: 0.5 }}
+            >
+              <QrCode size={40} weight="duotone" className="text-primary" />
+            </motion.div>
+            <h1 className="text-4xl font-bold tracking-tight">
+              QR Code Generator
+            </h1>
+            <AnimatePresence>
+              {showSparkle && (
+                <motion.div
+                  initial={{ scale: 0, rotate: -180 }}
+                  animate={{ scale: 1, rotate: 0 }}
+                  exit={{ scale: 0, rotate: 180 }}
+                  transition={{ type: "spring", stiffness: 260, damping: 20 }}
+                >
+                  <Sparkle size={24} weight="fill" className="text-accent" />
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
           <p className="text-muted-foreground text-lg">
             Create customized QR codes for URLs, text, Wi-Fi, and contact information
           </p>
-        </header>
+        </motion.header>
 
         <div className="grid lg:grid-cols-2 gap-8">
-          <div className="space-y-6">
-            <Card>
+          <motion.div 
+            className="space-y-6"
+            initial={{ opacity: 0, x: -50 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+          >
+            <motion.div
+              whileHover={{ scale: 1.02, y: -5 }}
+              transition={{ type: "spring", stiffness: 300 }}
+            >
+              <Card className="backdrop-blur-sm bg-card/80 border-border/50 hover:border-primary/30 transition-all duration-300 hover:shadow-lg hover:shadow-primary/10">
               <CardHeader>
                 <CardTitle>Data Input</CardTitle>
                 <CardDescription>Choose a type and enter your data</CardDescription>
@@ -246,50 +305,79 @@ END:VCARD`
                   </TabsList>
 
                   <TabsContent value="url">
-                    <UrlInput
-                      value={urlData || ""}
-                      onChange={(v) => {
-                        setUrlData(v)
-                        if (v) validateUrl(v)
-                      }}
-                      error={urlError}
-                    />
+                    <motion.div
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      <UrlInput
+                        value={urlData || ""}
+                        onChange={(v) => {
+                          setUrlData(v)
+                          if (v) validateUrl(v)
+                        }}
+                        error={urlError}
+                      />
+                    </motion.div>
                   </TabsContent>
 
                   <TabsContent value="text">
-                    <TextInput value={textData || ""} onChange={setTextData} />
+                    <motion.div
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      <TextInput value={textData || ""} onChange={setTextData} />
+                    </motion.div>
                   </TabsContent>
 
                   <TabsContent value="wifi">
-                    <WifiInput
-                      ssid={wifiSsid || ""}
-                      password={wifiPassword || ""}
-                      encryption={wifiEncryption || "WPA"}
-                      onSsidChange={setWifiSsid}
-                      onPasswordChange={setWifiPassword}
-                      onEncryptionChange={setWifiEncryption}
-                    />
+                    <motion.div
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      <WifiInput
+                        ssid={wifiSsid || ""}
+                        password={wifiPassword || ""}
+                        encryption={wifiEncryption || "WPA"}
+                        onSsidChange={setWifiSsid}
+                        onPasswordChange={setWifiPassword}
+                        onEncryptionChange={setWifiEncryption}
+                      />
+                    </motion.div>
                   </TabsContent>
 
                   <TabsContent value="contact">
-                    <ContactInput
-                      firstName={contactFirstName || ""}
-                      lastName={contactLastName || ""}
-                      email={contactEmail || ""}
-                      phone={contactPhone || ""}
-                      organization={contactOrganization || ""}
-                      onFirstNameChange={setContactFirstName}
-                      onLastNameChange={setContactLastName}
-                      onEmailChange={setContactEmail}
-                      onPhoneChange={setContactPhone}
-                      onOrganizationChange={setContactOrganization}
-                    />
+                    <motion.div
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      <ContactInput
+                        firstName={contactFirstName || ""}
+                        lastName={contactLastName || ""}
+                        email={contactEmail || ""}
+                        phone={contactPhone || ""}
+                        organization={contactOrganization || ""}
+                        onFirstNameChange={setContactFirstName}
+                        onLastNameChange={setContactLastName}
+                        onEmailChange={setContactEmail}
+                        onPhoneChange={setContactPhone}
+                        onOrganizationChange={setContactOrganization}
+                      />
+                    </motion.div>
                   </TabsContent>
                 </Tabs>
               </CardContent>
             </Card>
+            </motion.div>
 
-            <Card>
+            <motion.div
+              whileHover={{ scale: 1.02, y: -5 }}
+              transition={{ type: "spring", stiffness: 300 }}
+            >
+              <Card className="backdrop-blur-sm bg-card/80 border-border/50 hover:border-accent/30 transition-all duration-300 hover:shadow-lg hover:shadow-accent/10">
               <CardHeader>
                 <CardTitle>Customization</CardTitle>
                 <CardDescription>Personalize colors and add a logo</CardDescription>
@@ -322,10 +410,20 @@ END:VCARD`
                 />
               </CardContent>
             </Card>
-          </div>
+            </motion.div>
+          </motion.div>
 
-          <div className="space-y-6">
-            <Card>
+          <motion.div 
+            className="space-y-6"
+            initial={{ opacity: 0, x: 50 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.6, delay: 0.3 }}
+          >
+            <motion.div
+              whileHover={{ scale: 1.02, y: -5 }}
+              transition={{ type: "spring", stiffness: 300 }}
+            >
+              <Card className="backdrop-blur-sm bg-card/80 border-border/50 hover:border-accent/30 transition-all duration-300 hover:shadow-lg hover:shadow-accent/10">
               <CardHeader>
                 <CardTitle>Preview</CardTitle>
                 <CardDescription>Your QR code will appear here</CardDescription>
@@ -343,17 +441,30 @@ END:VCARD`
                 />
               </CardContent>
             </Card>
+            </motion.div>
 
-            <Button
-              size="lg"
-              className="w-full gap-2"
-              disabled={!canGenerate}
-              onClick={() => setDownloadDialogOpen(true)}
+            <motion.div
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              transition={{ type: "spring", stiffness: 400 }}
             >
-              <DownloadSimple size={20} weight="bold" />
-              Download QR Code
-            </Button>
-          </div>
+              <Button
+                size="lg"
+                className="w-full gap-2 relative overflow-hidden group"
+                disabled={!canGenerate}
+                onClick={() => setDownloadDialogOpen(true)}
+              >
+                <motion.div
+                  className="absolute inset-0 bg-gradient-to-r from-accent/20 to-primary/20"
+                  initial={{ x: "-100%" }}
+                  whileHover={{ x: "100%" }}
+                  transition={{ duration: 0.6 }}
+                />
+                <DownloadSimple size={20} weight="bold" className="relative z-10" />
+                <span className="relative z-10">Download QR Code</span>
+              </Button>
+            </motion.div>
+          </motion.div>
         </div>
       </div>
 
@@ -363,30 +474,39 @@ END:VCARD`
         onDownload={handleDownload}
       />
 
-      <footer className="mt-16 pb-8">
+      <motion.footer 
+        className="mt-16 pb-8 relative z-10"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.8 }}
+      >
         <div className="flex items-center justify-center gap-2 text-muted-foreground text-sm">
           <span>Made by</span>
-          <a 
+          <motion.a 
             href="https://ranjansharma.info.np/" 
             target="_blank" 
             rel="noopener noreferrer"
             className="font-semibold text-primary hover:text-accent transition-colors inline-flex items-center gap-1 group"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
           >
-            <Globe size={16} weight="duotone" className="group-hover:scale-110 transition-transform" />
+            <Globe size={16} weight="duotone" className="group-hover:scale-110 group-hover:rotate-12 transition-all" />
             Konsept
-          </a>
+          </motion.a>
           <span className="text-muted-foreground/50">•</span>
-          <a 
+          <motion.a 
             href="https://github.com/Konseptt" 
             target="_blank" 
             rel="noopener noreferrer"
             className="text-foreground/60 hover:text-primary transition-colors inline-flex items-center gap-1 group"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
           >
-            <GithubLogo size={16} weight="duotone" className="group-hover:scale-110 transition-transform" />
+            <GithubLogo size={16} weight="duotone" className="group-hover:scale-110 group-hover:-rotate-12 transition-all" />
             <span className="hidden sm:inline">GitHub</span>
-          </a>
+          </motion.a>
         </div>
-      </footer>
+      </motion.footer>
     </div>
   )
 }

@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button"
 import { Slider } from "@/components/ui/slider"
 import { Image, X, Circle, Square } from "@phosphor-icons/react"
 import { useRef } from "react"
+import { motion, AnimatePresence } from "framer-motion"
 
 interface LogoUploadProps {
   logo: string | null
@@ -58,107 +59,172 @@ export function LogoUpload({
         className="hidden"
       />
       
-      {logo ? (
-        <div className="space-y-4">
-          <div className="relative group">
-            <div className="border-2 border-border rounded-lg p-6 bg-card/50">
-              <img
-                src={logo}
-                alt="Logo preview"
-                className="w-full h-32 object-contain"
-              />
+      <AnimatePresence mode="wait">
+        {logo ? (
+          <motion.div 
+            className="space-y-4"
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.9 }}
+            transition={{ duration: 0.2 }}
+          >
+            <div className="relative group">
+              <motion.div 
+                className="border-2 border-border rounded-lg p-6 bg-card/50 overflow-hidden"
+                whileHover={{ borderColor: "rgba(91, 197, 197, 0.5)" }}
+              >
+                <motion.img
+                  src={logo}
+                  alt="Logo preview"
+                  className="w-full h-32 object-contain"
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.1 }}
+                />
+              </motion.div>
+              <motion.div
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.2 }}
+              >
+                <Button
+                  size="sm"
+                  variant="destructive"
+                  className="absolute top-2 right-2 gap-1.5"
+                  onClick={() => onLogoChange(null)}
+                  type="button"
+                >
+                  <X size={16} weight="bold" />
+                  Remove
+                </Button>
+              </motion.div>
             </div>
-            <Button
-              size="sm"
-              variant="destructive"
-              className="absolute top-2 right-2 gap-1.5"
-              onClick={() => onLogoChange(null)}
-              type="button"
+
+            {onLogoSizeChange && (
+              <motion.div 
+                className="space-y-2"
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.15 }}
+              >
+                <div className="flex items-center justify-between">
+                  <Label className="text-sm">Logo Size</Label>
+                  <motion.span 
+                    className="text-xs text-muted-foreground font-mono"
+                    key={logoSize}
+                    initial={{ scale: 1.3 }}
+                    animate={{ scale: 1 }}
+                  >
+                    {logoSize}%
+                  </motion.span>
+                </div>
+                <Slider
+                  value={[logoSize]}
+                  onValueChange={(value) => onLogoSizeChange(value[0])}
+                  min={10}
+                  max={35}
+                  step={1}
+                  className="w-full"
+                />
+                <p className="text-xs text-muted-foreground">Adjust relative to QR code size</p>
+              </motion.div>
+            )}
+
+            {onLogoPaddingChange && (
+              <motion.div 
+                className="space-y-2"
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.2 }}
+              >
+                <div className="flex items-center justify-between">
+                  <Label className="text-sm">Background Padding</Label>
+                  <motion.span 
+                    className="text-xs text-muted-foreground font-mono"
+                    key={logoPadding}
+                    initial={{ scale: 1.3 }}
+                    animate={{ scale: 1 }}
+                  >
+                    {logoPadding}px
+                  </motion.span>
+                </div>
+                <Slider
+                  value={[logoPadding]}
+                  onValueChange={(value) => onLogoPaddingChange(value[0])}
+                  min={0}
+                  max={30}
+                  step={2}
+                  className="w-full"
+                />
+                <p className="text-xs text-muted-foreground">Space around logo</p>
+              </motion.div>
+            )}
+
+            {onLogoShapeChange && (
+              <motion.div 
+                className="space-y-2"
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.25 }}
+              >
+                <Label className="text-sm">Background Shape</Label>
+                <div className="flex gap-2">
+                  <motion.div className="flex-1" whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                    <Button
+                      type="button"
+                      variant={logoShape === "square" ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => onLogoShapeChange("square")}
+                      className="w-full gap-2"
+                    >
+                      <Square size={16} weight="bold" />
+                      Square
+                    </Button>
+                  </motion.div>
+                  <motion.div className="flex-1" whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                    <Button
+                      type="button"
+                      variant={logoShape === "circle" ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => onLogoShapeChange("circle")}
+                      className="w-full gap-2"
+                    >
+                      <Circle size={16} weight="bold" />
+                      Circle
+                    </Button>
+                  </motion.div>
+                </div>
+              </motion.div>
+            )}
+          </motion.div>
+        ) : (
+          <motion.button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="w-full border-2 border-dashed border-input rounded-lg p-8 hover:border-primary hover:bg-accent/20 transition-all duration-200 flex flex-col items-center gap-3 group relative overflow-hidden"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+          >
+            <motion.div
+              className="absolute inset-0 bg-gradient-to-br from-primary/5 to-accent/5 opacity-0 group-hover:opacity-100 transition-opacity"
+              initial={false}
+            />
+            <motion.div 
+              className="p-3 rounded-full bg-accent/10 group-hover:bg-accent/20 transition-colors relative z-10"
+              whileHover={{ rotate: [0, -10, 10, -10, 0] }}
+              transition={{ duration: 0.5 }}
             >
-              <X size={16} weight="bold" />
-              Remove
-            </Button>
-          </div>
-
-          {onLogoSizeChange && (
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label className="text-sm">Logo Size</Label>
-                <span className="text-xs text-muted-foreground">{logoSize}%</span>
-              </div>
-              <Slider
-                value={[logoSize]}
-                onValueChange={(value) => onLogoSizeChange(value[0])}
-                min={10}
-                max={35}
-                step={1}
-                className="w-full"
-              />
-              <p className="text-xs text-muted-foreground">Adjust relative to QR code size</p>
+              <Image size={32} weight="duotone" className="text-primary" />
+            </motion.div>
+            <div className="text-center relative z-10">
+              <p className="text-sm font-medium">Click to upload logo</p>
+              <p className="text-xs text-muted-foreground mt-1">PNG, JPG, SVG recommended</p>
             </div>
-          )}
-
-          {onLogoPaddingChange && (
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label className="text-sm">Background Padding</Label>
-                <span className="text-xs text-muted-foreground">{logoPadding}px</span>
-              </div>
-              <Slider
-                value={[logoPadding]}
-                onValueChange={(value) => onLogoPaddingChange(value[0])}
-                min={0}
-                max={30}
-                step={2}
-                className="w-full"
-              />
-              <p className="text-xs text-muted-foreground">Space around logo</p>
-            </div>
-          )}
-
-          {onLogoShapeChange && (
-            <div className="space-y-2">
-              <Label className="text-sm">Background Shape</Label>
-              <div className="flex gap-2">
-                <Button
-                  type="button"
-                  variant={logoShape === "square" ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => onLogoShapeChange("square")}
-                  className="flex-1 gap-2"
-                >
-                  <Square size={16} weight="bold" />
-                  Square
-                </Button>
-                <Button
-                  type="button"
-                  variant={logoShape === "circle" ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => onLogoShapeChange("circle")}
-                  className="flex-1 gap-2"
-                >
-                  <Circle size={16} weight="bold" />
-                  Circle
-                </Button>
-              </div>
-            </div>
-          )}
-        </div>
-      ) : (
-        <button
-          type="button"
-          onClick={() => fileInputRef.current?.click()}
-          className="w-full border-2 border-dashed border-input rounded-lg p-8 hover:border-primary hover:bg-accent/20 transition-all duration-200 flex flex-col items-center gap-3 group"
-        >
-          <div className="p-3 rounded-full bg-accent/10 group-hover:bg-accent/20 transition-colors">
-            <Image size={32} weight="duotone" className="text-primary" />
-          </div>
-          <div className="text-center">
-            <p className="text-sm font-medium">Click to upload logo</p>
-            <p className="text-xs text-muted-foreground mt-1">PNG, JPG, SVG recommended</p>
-          </div>
-        </button>
-      )}
+          </motion.button>
+        )}
+      </AnimatePresence>
     </div>
   )
 }
