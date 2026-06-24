@@ -1,0 +1,4 @@
+## 2024-06-24 - [Local Storage Credential Leak]
+**Vulnerability:** The application stored the user's WiFi password in plaintext in `localStorage` by utilizing a global `useLocalStorage` hook for form state caching.
+**Learning:** Automatically caching all form fields to persistent storage can inadvertently leak sensitive user data (like passwords or PII) to the client machine's disk, increasing the risk if the device is compromised or if XSS is present.
+**Prevention:** Explicitly exclude sensitive fields (passwords, tokens, keys) from automatic caching mechanisms. Use standard, ephemeral state (e.g. `useState`) for sensitive data instead of persisting it.

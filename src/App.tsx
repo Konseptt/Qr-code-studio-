@@ -33,8 +33,13 @@ function App() {
   const [bulkUrls, setBulkUrls] = useLocalStorage<string>("qr-bulk-urls", "")
   
   const [wifiSsid, setWifiSsid] = useLocalStorage<string>("qr-wifi-ssid", "")
-  const [wifiPassword, setWifiPassword] = useLocalStorage<string>("qr-wifi-password", "")
+  const [wifiPassword, setWifiPassword] = useState<string>("")
   const [wifiEncryption, setWifiEncryption] = useLocalStorage<string>("qr-wifi-encryption", "WPA")
+
+  // SECURITY: Clean up any previously stored WiFi passwords from local storage
+  useEffect(() => {
+    localStorage.removeItem("qr-wifi-password")
+  }, [])
   
   const [contactFirstName, setContactFirstName] = useLocalStorage<string>("qr-contact-first-name", "")
   const [contactLastName, setContactLastName] = useLocalStorage<string>("qr-contact-last-name", "")
